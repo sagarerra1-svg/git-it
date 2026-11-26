@@ -578,21 +578,70 @@
                 "<strong>Final Total: ₹" + total + "</strong>";
         }
 
-        function confirmBooking() {
+        function saveBooking(booking) {
+            const bookings = JSON.parse(
+                localStorage.getItem("driveEasyBookings") || "[]"
+            );
+
+            bookings.unshift(booking);
+            localStorage.setItem(
+                "driveEasyBookings",
+                JSON.stringify(bookings)
+            );
+        }
+
+
+
+                function confirmBooking() {
             calculatePrice();
 
             const bookingId = "DE-" +
                 Math.random().toString(36).slice(2, 10).toUpperCase();
 
+            const days = Math.max(
+                1,
+                Number(document.getElementById("rentalDays").value) || 1
+            );
+
+            const rental = selectedPrice * days;
+            const insurance = 500 * days;
+            const taxes = Math.round((rental + insurance) * 0.18);
+            const total = rental + insurance + taxes;
+
+            const booking = {
+                bookingId: bookingId,
+                customer: {
+                    name: document.getElementById("customerName").value,
+                    email: document.getElementById("customerEmail").value,
+                    phone: document.getElementById("customerPhone").value,
+                    drivingLicense: document.getElementById("drivingLicense").value
+                },
+                car: selectedCar,
+                pickupLocation: document.getElementById("modalPickup").value,
+                dropLocation: document.getElementById("modalDrop").value,
+                pickupDate: document.getElementById("modalPickupDate").value,
+                dropDate: document.getElementById("modalDropDate").value,
+                rentalDays: days,
+                rentalPrice: rental,
+                insurance: insurance,
+                taxes: taxes,
+                total: total,
+                status: "Confirmed",
+                createdAt: new Date().toISOString()
+            };
+
+            saveBooking(booking);
+
             alert(
                 "Payment successful!\n\n" +
                 "Booking ID: " + bookingId +
-                "\nCustomer: " + document.getElementById("customerName").value +
+                "\nCustomer: " + booking.customer.name +
                 "\nCar: " + selectedCar +
                 "\nStatus: Confirmed"
             );
 
             closeBooking();
+        }
         }
     </script>
 </body>
