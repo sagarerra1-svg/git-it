@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveEasy Rentals</title>
+
+    <style>
+        :root {
+            --orange: #ff6b00;
+            --dark: #111111;
+            --gray: #f5f5f5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: white;
+            color: var(--dark);
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 6%;
+            background: white;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        nav strong {
+            color: var(--orange);
+            font-size: 22px;
+        }
+
+        nav a {
+            margin-left: 24px;
+            color: var(--dark);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .hero {
+            min-height: 520px;
+            padding: 90px 6%;
+            background:
+                linear-gradient(90deg, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.15)),
+                url("https://www.traveltoindia.org/car_rental_images/car-rental-in-india-banner-1750315717.webp")
+                center/cover;
+            color: white;
+        }
+
+        .hero h1 {
+            max-width: 650px;
+            margin: 0 0 16px;
+            font-size: clamp(42px, 7vw, 72px);
+        }
+
+        .hero p {
+            margin-bottom: 32px;
+            font-size: 20px;
+        }
+
+        .search {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            max-width: 1000px;
+            padding: 16px;
+            border-radius: 16px;
+            background: white;
+        }
+
+        .search input,
+        .search button {
+            min-height: 48px;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .search button {
+            border: none;
+            background: var(--orange);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        section {
+            padding: 70px 6%;
+        }
+
+        .cars {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+        }
+
+        .car-card {
+            overflow: hidden;
+            border: 1px solid #eeeeee;
+            border-radius: 16px;
+            background: white;
+        }
+
+        .car-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .car-info {
+            padding: 20px;
+        }
+
+        .price {
+            color: var(--orange);
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .car-info button,
+        .modal-actions button {
+            min-height: 46px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .car-info button {
+            width: 100%;
+            margin-top: 16px;
+            background: var(--dark);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.65);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-box {
+            width: min(620px, 100%);
+            max-height: 92vh;
+            overflow-y: auto;
+            border-radius: 16px;
+            background: white;
+            padding: 24px;
+        }
+
+        .modal-header,
+        .step-indicator,
+        .modal-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header button {
+            border: none;
+            background: transparent;
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+        .step-indicator {
+            margin: 18px 0;
+        }
+
+        .step-indicator span {
+            width: 34px;
+            height: 34px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: #dddddd;
+            font-weight: bold;
+        }
+
+        .step-indicator span.active {
+            background: var(--orange);
+            color: white;
+        }
+
+        .booking-step {
+            display: none;
+        }
+
+        .booking-step.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .booking-step input {
+            min-height: 46px;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .full-width,
+        .modal-actions,
+        .price-summary {
+            grid-column: 1 / -1;
+        }
+
+        .modal-actions {
+            margin-top: 10px;
+        }
+
+        .modal-actions button {
+            padding: 10px 20px;
+        }
+
+        .modal-actions .next {
+            background: var(--orange);
+            color: white;
+        }
+
+        .modal-actions .back {
+            background: #dddddd;
+        }
+
+        .price-summary,
+        .car-summary {
+            padding: 16px;
+            border-radius: 10px;
+            background: var(--gray);
+            line-height: 1.8;
+        }
+
+        @media (max-width: 800px) {
+            nav a {
+                display: none;
+            }
+
+            .search,
+            .booking-step.active {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 70px 6%;
+            }
+
+            .full-width,
+            .modal-actions,
+            .price-summary {
+                grid-column: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <strong>DriveEasy Rentals</strong>
+        <div>
+            <a href="#cars">Cars</a>
+            <a href="#cars">Offers</a>
+            <a href="#cars">Login</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Find Your Perfect Ride.</h1>
+        <p>Explore the road with comfort, freedom, and confidence.</p>
+
+        <form class="search" id="searchForm">
+            <input type="text" id="pickup" placeholder="Pickup location" required>
+            <input type="text" id="drop" placeholder="Drop-off location" required>
+            <input type="datetime-local" id="pickupDate" required>
+            <button type="submit">Search Cars</button>
+        </form>
+    </header>
+
+    <section id="cars">
+        <h2>Featured Vehicles</h2>
+
+        <div class="cars">
+            <article class="car-card">
+                <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf"
+                     alt="Hyundai Creta">
+                <div class="car-info">
+                    <h3>Hyundai Creta</h3>
+                    <p>SUV · Automatic · Petrol · 5 Seats</p>
+                    <div class="price">₹3,500/day</div>
+                    <button type="button"
+                            onclick="openBooking('Hyundai Creta', 3500)">
+                        Book Now
+                    </button>
+                </div>
+            </article>
+
+            <article class="car-card">
+                <img src="https://stimg.cardekho.com/images/carexteriorimages/630x420/Tata/Harrier/9368/1766125794560/front-left-side-47.jpg?tr=w-664"
+                     alt="TATA Harrier">
+                <div class="car-info">
+                    <h3>TATA Harrier</h3>
+                    <p>Luxury · Automatic · Petrol · 5 Seats</p>
+                    <div class="price">₹8,500/day</div>
+                    <button type="button"
+                            onclick="openBooking('TATA Harrier', 8500)">
+                        Book Now
+                    </button>
+                </div>
+            </article>
+
+             <article class="car-card">
+                <img src="https://cdn.carhp.in/car/ab8f77dc-0a07-4b4d-b5c8-8c292136207c.png?format=webp&width=1600&q=75"
+                     alt="TATA Nexon">
+                <div class="car-info">
+                    <h3>TATA Nexon</h3>
+                    <p>Hatchback·Automatic·Petrol · 5 Seats</p>
+                    <div class="price">₹5,500/day</div>
+                    <button type="button"
+                            onclick="openBooking('TATA Nexon', 5500)">
+                        Book Now
+                    </button>
+                </div>
+            </article>
+
+            <article class="car-card">
+                <img src="https://imgd.aeplcdn.com/642x336/n/cw/ec/159099/swift-exterior-right-front-three-quarter-31.png?isig=0&q=80"
+                     alt="Maruti Swift">
+                <div class="car-info">
+                    <h3>Maruti Swift</h3>
+                    <p>Hatchback · Manual · Petrol · 5 Seats</p>
+                    <div class="price">₹1,800/day</div>
+                    <button type="button"
+                            onclick="openBooking('Maruti Swift', 1800)">
+                        Book Now
+                    </button>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <div class="modal" id="bookingModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 id="stepTitle">Customer Details</h2>
+                <button type="button" onclick="closeBooking()"
+                        aria-label="Close">&times;</button>
+            </div>
+
+            <div class="step-indicator">
+                <span data-indicator="1" class="active">1</span>
+                <span data-indicator="2">2</span>
+                <span data-indicator="3">3</span>
+                <span data-indicator="4">4</span>
+            </div>
+
+            <!-- Step 1: Customer details -->
+            <div class="booking-step active" data-step="1">
+                <input type="text" id="customerName"
+                       class="full-width" placeholder="Full name" required>
+
+                <input type="email" id="customerEmail"
+                       placeholder="Email address" required>
+
+                <input type="tel" id="customerPhone"
+                       placeholder="Phone number" required>
+
+                <input type="text" id="drivingLicense"
+                       class="full-width" placeholder="Driving license number" required>
+
+                <div class="modal-actions full-width">
+                    <span></span>
+                    <button type="button" class="next" onclick="goToStep(2)">
+                        Next
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Rental details -->
+            <div class="booking-step" data-step="2">
+                <input type="text" id="modalPickup"
+                       placeholder="Pickup location" required>
+
+                <input type="text" id="modalDrop"
+                       placeholder="Drop-off location" required>
+
+                <input type="datetime-local" id="modalPickupDate" required>
+                <input type="datetime-local" id="modalDropDate" required>
+
+                <input type="number" id="rentalDays"
+                       class="full-width" min="1" value="1"
+                       placeholder="Number of days" required>
+
+                <div class="modal-actions full-width">
+                    <button type="button" class="back" onclick="goToStep(1)">
+                        Back
+                    </button>
+                    <button type="button" class="next" onclick="goToStep(3)">
+                        View Price
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Price details -->
+            <div class="booking-step" data-step="3">
+                <div class="car-summary full-width" id="carSummary"></div>
+                <div class="price-summary full-width" id="priceSummary"></div>
+
+                <div class="modal-actions full-width">
+                    <button type="button" class="back" onclick="goToStep(2)">
+                        Back
+                    </button>
+                    <button type="button" class="next" onclick="goToStep(4)">
+                        Continue to Payment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 4: Payment -->
+            <div class="booking-step" data-step="4">
+                <input type="text" class="full-width"
+                       placeholder="Cardholder name" required>
+
+                <input type="text" placeholder="Card number"
+                       maxlength="16" required>
+
+                <input type="text" placeholder="Expiry MM/YY" required>
+                <input type="password" placeholder="CVV"
+                       maxlength="4" required>
+
+                <div class="modal-actions full-width">
+                    <button type="button" class="back" onclick="goToStep(3)">
+                        Back
+                    </button>
+                    <button type="button" class="next" onclick="confirmBooking()">
+                        Pay & Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedCar = "";
+        let selectedPrice = 0;
+
+        const modal = document.getElementById("bookingModal");
+
+        document.getElementById("searchForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+            document.getElementById("cars").scrollIntoView({ behavior: "smooth" });
+        });
+
+        document.getElementById("rentalDays").addEventListener("input", calculatePrice);
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                closeBooking();
+            }
+        });
+
+        function openBooking(carName, pricePerDay) {
+            selectedCar = carName;
+            selectedPrice = pricePerDay;
+
+            document.getElementById("modalPickup").value =
+                document.getElementById("pickup").value;
+
+            document.getElementById("modalDrop").value =
+                document.getElementById("drop").value;
+
+            document.getElementById("modalPickupDate").value =
+                document.getElementById("pickupDate").value;
+
+            modal.classList.add("active");
+            goToStep(1);
+        }
+
+        function closeBooking() {
+            modal.classList.remove("active");
+        }
+
+        function goToStep(stepNumber) {
+            if (stepNumber === 2) {
+                if (!document.getElementById("customerName").value ||
+                    !document.getElementById("customerEmail").value ||
+                    !document.getElementById("customerPhone").value ||
+                    !document.getElementById("drivingLicense").value) {
+                    alert("Please complete all customer details.");
+                    return;
+                }
+            }
+
+            if (stepNumber === 3) {
+                const pickup = document.getElementById("modalPickup").value;
+                const drop = document.getElementById("modalDrop").value;
+                const pickupDate = new Date(
+                    document.getElementById("modalPickupDate").value
+                );
+                const dropDate = new Date(
+                    document.getElementById("modalDropDate").value
+                );
+
+                if (!pickup || !drop ||
+                    !document.getElementById("modalPickupDate").value ||
+                    !document.getElementById("modalDropDate").value ||
+                    dropDate <= pickupDate) {
+                    alert("Enter valid pickup and drop-off details.");
+                    return;
+                }
+
+                calculatePrice();
+            }
+
+            document.querySelectorAll(".booking-step").forEach(function (step) {
+                step.classList.remove("active");
+            });
+
+            document.querySelectorAll(".step-indicator span").forEach(function (step) {
+                step.classList.remove("active");
+            });
+
+            document.querySelector('[data-step="' + stepNumber + '"]')
+                .classList.add("active");
+
+            document.querySelector('[data-indicator="' + stepNumber + '"]')
+                .classList.add("active");
+
+            const titles = [
+                "",
+                "Customer Details",
+                "Rental Details",
+                "Price Details",
+                "Payment"
+            ];
+
+            document.getElementById("stepTitle").textContent =
+                titles[stepNumber];
+        }
+
+        function calculatePrice() {
+            const days = Math.max(
+                1,
+                Number(document.getElementById("rentalDays").value) || 1
+            );
+
+            const rental = selectedPrice * days;
+            const insurance = 500 * days;
+            const taxes = Math.round((rental + insurance) * 0.18);
+            const total = rental + insurance + taxes;
+
+            document.getElementById("carSummary").innerHTML =
+                "<strong>Selected Car:</strong> " + selectedCar +
+                "<br><strong>Rental Duration:</strong> " + days + " day(s)" +
+                "<br><strong>Pickup:</strong> " +
+                document.getElementById("modalPickup").value +
+                "<br><strong>Drop-off:</strong> " +
+                document.getElementById("modalDrop").value;
+
+            document.getElementById("priceSummary").innerHTML =
+                "<strong>Price Breakdown</strong><br>" +
+                "Rental Price: ₹" + rental + "<br>" +
+                "Insurance: ₹" + insurance + "<br>" +
+                "Taxes: ₹" + taxes + "<br>" +
+                "<strong>Final Total: ₹" + total + "</strong>";
+        }
+
+        function confirmBooking() {
+            calculatePrice();
+
+            const bookingId = "DE-" +
+                Math.random().toString(36).slice(2, 10).toUpperCase();
+
+            alert(
+                "Payment successful!\n\n" +
+                "Booking ID: " + bookingId +
+                "\nCustomer: " + document.getElementById("customerName").value +
+                "\nCar: " + selectedCar +
+                "\nStatus: Confirmed"
+            );
+
+            closeBooking();
+        }
+    </script>
+</body>
+</html>
